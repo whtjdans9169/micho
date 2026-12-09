@@ -73,6 +73,8 @@ const MAX_FILE = 10 * 1024 * 1024; // 게시판 첨부 파일 하나당
 const POST_PHOTO_PX = 1600;
 const POST_PHOTO_Q = 0.72;
 const INPUT = 'field w-full px-4 py-3 rounded-2xl outline-none focus:ring-2 focus:ring-brand/50';
+// 비밀번호 칸 + 오른쪽 눈 버튼(누르면 글자 보이기/숨기기)
+const pwBox = (attrs, cls = '') => `<div class="relative ${cls}"><input type="password" ${attrs} class="${INPUT} pr-12"><button type="button" data-action="pweye" tabindex="-1" aria-label="비밀번호 보기" class="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 grid place-items-center text-gray-400 hover:text-gray-600"><i class="fa-solid fa-eye"></i></button></div>`;
 
 // ============================================================
 // 유틸
@@ -890,7 +892,7 @@ function loginView() {
   const field = (name, label, type, ph, extra = '') => `
     <label class="block">
       <span class="text-sm font-medium text-gray-600">${label}</span>
-      <input name="${name}" type="${type}" placeholder="${ph}" ${extra} class="mt-1.5 ${INPUT}">
+      ${type === 'password' ? pwBox(`name="${name}" placeholder="${ph}" ${extra}`, 'mt-1.5') : `<input name="${name}" type="${type}" placeholder="${ph}" ${extra} class="mt-1.5 ${INPUT}">`}
     </label>`;
   return `
   <div class="min-h-screen grid place-items-center px-4 py-10">
@@ -2421,7 +2423,7 @@ function withdrawModal() {
     </p>
     <form data-form="withdraw" class="mt-4 space-y-3">
       <label class="block"><span class="text-sm font-medium text-gray-600">확인을 위해 비밀번호를 입력해주세요</span>
-        <input type="password" name="pw" required autocomplete="current-password" class="mt-1.5 ${INPUT}"></label>
+        ${pwBox('name="pw" required autocomplete="current-password"', 'mt-1.5')}</label>
       <div class="flex gap-2">
         <button type="button" data-action="closemodal" class="flex-1 py-3 rounded-2xl bg-white/70 text-gray-600">취소</button>
         <button data-submit class="flex-1 py-3 rounded-2xl bg-red-500 text-white font-semibold disabled:opacity-60">탈퇴하기</button>
@@ -2901,8 +2903,8 @@ function askPasswordChange() {
     <h3 class="text-lg font-bold">새 비밀번호를 정해주세요</h3>
     <p class="mt-1 text-sm text-gray-500 leading-relaxed">관리자가 비밀번호를 <b>${TEMP_PW}</b>으로 초기화했어요.<br>다른 사람이 알 수 없도록 <b>새 비밀번호로 바꿔야 앱을 쓸 수 있어요.</b></p>
     <form data-form="pwchange" class="mt-5 space-y-3">
-      <input type="password" name="pw" required minlength="6" autocomplete="new-password" placeholder="새 비밀번호 (6자 이상)" class="${INPUT}">
-      <input type="password" name="pw2" required minlength="6" autocomplete="new-password" placeholder="새 비밀번호 한 번 더" class="${INPUT}">
+      ${pwBox('name="pw" required minlength="6" autocomplete="new-password" placeholder="새 비밀번호 (6자 이상)"')}
+      ${pwBox('name="pw2" required minlength="6" autocomplete="new-password" placeholder="새 비밀번호 한 번 더"')}
       <button data-submit class="btn w-full py-3 rounded-2xl font-semibold disabled:opacity-60">비밀번호 바꾸고 시작하기</button>
     </form>`);
   return true;
@@ -3027,6 +3029,13 @@ function saveTodoEdit(f) {
 }
 
 const actions = {
+  pweye: (el) => {
+    const i = el.parentElement.querySelector('input');
+    const show = i.type === 'password';
+    i.type = show ? 'text' : 'password';
+    el.innerHTML = `<i class="fa-solid fa-eye${show ? '-slash' : ''}"></i>`;
+    el.setAttribute('aria-label', show ? '비밀번호 숨기기' : '비밀번호 보기');
+  },
   go: (el) => go(el.dataset.view),
   toggle: (el) => toggleSubject(el.dataset.id),
   subjects: (el) => { ui.paletteFor = el.dataset.id || null; subjectModal(); },
